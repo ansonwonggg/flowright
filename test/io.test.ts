@@ -15,8 +15,8 @@ describe('parseValues', () => {
   for (const raw of ['[]', '"x"', 'null', '1']) it(`not an object: ${raw}`, () => assert.throws(() => parseValues(raw), /must be a JSON object/));
 });
 
-it('cleanValues: objects and arrays become JSON text; other non-strings are dropped', () =>
-  assert.deepEqual(cleanValues({ a: 'a', b: ' ', c: false, d: 1, e: null, f: { x: 1 }, g: [1], h: {}, i: [] }), { a: 'a', f: '{"x":1}', g: '[1]' }));
+it('cleanValues: booleans become text, objects and arrays become JSON text; other non-strings are dropped', () =>
+  assert.deepEqual(cleanValues({ a: 'a', b: ' ', c: false, c2: true, d: 1, e: null, f: { x: 1 }, g: [1], h: {}, i: [] }), { a: 'a', c: 'false', c2: 'true', f: '{"x":1}', g: '[1]' }));
 it('readInput reads FLOWKIT_INPUT', () => assert.deepEqual(readInput({ FLOWKIT_INPUT: '{"a":"1"}' }), { a: '1' }));
 
 describe('writeOutput', () => {

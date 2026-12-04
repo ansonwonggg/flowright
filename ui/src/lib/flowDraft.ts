@@ -69,7 +69,11 @@ export const draftFrom = (fns: Fn[], fields: FieldJson[], def: unknown, options:
     const step = raw as Partial<FnStep> | null | undefined;
     const fn = fns.find((f) => f.id === step?.function);
     const given = (step?.values ?? {}) as Record<string, unknown>;
-    const values = Object.fromEntries(Object.entries(given).filter(([name, v]) => typeof v === 'string' && !formOf(fieldOf(fields, name))) as [string, string][]);
+    const values = Object.fromEntries(
+      Object.entries(given).flatMap(([name, v]): [string, string][] =>
+        !formOf(fieldOf(fields, name)) && (typeof v === 'string' || typeof v === 'boolean') ? [[name, String(v)]] : [],
+      ),
+    );
     return { key: newKey(), fn: String(step?.function ?? ''), values, forms: formsFor(fn, fields, options, given) };
   };
   const arm = (list: unknown) => (Array.isArray(list) ? list.map(stepOf) : []);

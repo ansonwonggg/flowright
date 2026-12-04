@@ -5,14 +5,15 @@ export type Values = Record<string, string>;
 export const INPUT_ENV = 'FLOWKIT_INPUT';
 
 /**
- * Values as text: strings trimmed, objects and arrays (a JSON field written inline, e.g. in a flow file)
- * as JSON text. Empty strings, empty objects and arrays, numbers, booleans and `null` are dropped: they
- * mean "not given".
+ * Values as text: strings trimmed, booleans as `"true"` / `"false"`, objects and arrays (a JSON field
+ * written inline, e.g. in a flow file) as JSON text. Empty strings, empty objects and arrays, numbers
+ * and `null` are dropped: they mean "not given".
  */
 export const cleanValues = (values: Record<string, unknown>): Values =>
   Object.fromEntries(
     Object.entries(values).flatMap(([k, v]): [string, string][] => {
       if (typeof v === 'string') return v.trim() ? [[k, v.trim()]] : [];
+      if (typeof v === 'boolean') return [[k, String(v)]];
       return v && typeof v === 'object' && Object.keys(v).length ? [[k, JSON.stringify(v)]] : [];
     }),
   );

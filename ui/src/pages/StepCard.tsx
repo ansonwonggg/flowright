@@ -50,7 +50,16 @@ export const StepCard = ({ index, step, fn, flow, meta, onChange, onRemove, bare
             const required = fn?.inputs[name] === 'required';
             const placeholder = placeholderFor(meta.functions, flow, index, field, required);
             const id = `step${n}-${name}`;
-            return (
+            return field.kind === 'checkbox' ? (
+              <div className="field" key={name}>
+                <label className="check" htmlFor={id}>
+                  <ValueInput id={id} field={field} meta={meta} value={step.values[name] ?? ''} placeholder={placeholder} onChange={(v) => onChange({ ...step, values: { ...step.values, [name]: v } })} />{' '}
+                  {field.label}
+                  {required && !Object.keys(inputSource(meta.functions, flow, index, name, required)).length && <span className="bad-text"> *</span>}
+                </label>
+                {field.hint && <div className="hint">{field.hint}</div>}
+              </div>
+            ) : (
               <div className="field" key={name}>
                 <label htmlFor={id}>
                   {field.label}

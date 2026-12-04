@@ -71,8 +71,8 @@ describe('draftFrom / flowOf', () => {
     expect(flowOf([], FIELDS, 'T', ' Member ')).toEqual({ title: 'T', group: 'Member', steps: [] });
     expect(flowOf([], FIELDS, '', '  ')).toEqual({ steps: [] });
   });
-  it('unknown functions and non-string values: kept as functions, values dropped', () =>
-    expect(draftFrom(FUNCTIONS, FIELDS, { steps: [{ function: 'nope', values: { a: 1, b: 'x' } }] }, options)).toMatchObject([{ fn: 'nope', values: { b: 'x' }, forms: {} }]));
+  it('unknown functions and non-string/boolean values: kept as functions, other values dropped', () =>
+    expect(draftFrom(FUNCTIONS, FIELDS, { steps: [{ function: 'nope', values: { a: 1, b: 'x', c: true, d: false } }] }, options)).toMatchObject([{ fn: 'nope', values: { b: 'x', c: 'true', d: 'false' }, forms: {} }]));
   for (const def of [undefined, null, {}, { steps: 'x' }]) it(`no steps in ${JSON.stringify(def)}`, () => expect(draftFrom(FUNCTIONS, FIELDS, def, options)).toEqual([]));
 });
 

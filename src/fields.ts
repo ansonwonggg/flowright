@@ -4,6 +4,8 @@ export type TextField = { kind: 'text'; label: string; pattern?: RegExp; placeho
 export type SecretField = { kind: 'secret'; label: string; pattern?: RegExp; placeholder?: string; hint?: string };
 /** One of `options`. `labels` gives an option a name to show in its place, e.g. `SEP` → `Self-employed person`. */
 export type SelectField = { kind: 'select'; label: string; options: readonly string[]; labels?: Readonly<Record<string, string>>; hint?: string };
+/** True/false toggle; travels as `"true"` or `"false"`, parsed to `boolean` for `run`. */
+export type CheckboxField = { kind: 'checkbox'; label: string; hint?: string };
 /**
  * A structured value, e.g. a user spec with its list of rights. It travels as JSON text; `run` gets it
  * parsed, typed as `T`.
@@ -29,19 +31,20 @@ export type JsonField<T = unknown> = {
 };
 
 /** One named value that steps, functions and flows pass around, e.g. `reference_no` or `mobile`. */
-export type Field = TextField | SecretField | SelectField | JsonField;
+export type Field = TextField | SecretField | SelectField | CheckboxField | JsonField;
 
 /** The registry: every value name a repo uses, with its rule. Names are snake_case. */
 export type Fields = Record<string, Field>;
 
-/** The type `run` sees for a field: the parsed type of a JSON field, else a string. */
-export type ValueOf<F> = F extends JsonField<infer T> ? T : string;
+/** The type `run` sees for a field: the parsed type of a JSON field, a boolean for a checkbox, else a string. */
+export type ValueOf<F> = F extends JsonField<infer T> ? T : F extends CheckboxField ? boolean : string;
 
 /** Builders for registry entries. */
 export const field = {
   text: (options: Omit<TextField, 'kind'>): TextField => ({ kind: 'text', ...options }),
   secret: (options: Omit<SecretField, 'kind'>): SecretField => ({ kind: 'secret', ...options }),
   select: (options: Omit<SelectField, 'kind'>): SelectField => ({ kind: 'select', ...options }),
+  checkbox: (options: Omit<CheckboxField, 'kind'>): CheckboxField => ({ kind: 'checkbox', ...options }),
   json: <T>(options: Omit<JsonField<T>, 'kind' | 'type'>): JsonField<T> => ({ kind: 'json', ...options }),
 };
 
@@ -68,6 +71,7 @@ export const defineFields = <const F extends Fields>(fields: F): F => {
 export const readValue = (name: string, f: Field | undefined, raw: string): { value: unknown } | { problem: string } => {
   if (!f) return { problem: `"${name}" is not in the field registry` };
   if (f.kind === 'select') return f.options.includes(raw) ? { value: raw } : { problem: `${name} "${raw}" must be one of ${f.options.join(', ')}` };
+  if (f.kind === 'checkbox') return raw === 'true' ? { value: true } : raw === 'false' ? { value: false } : { problem: `${name} "${raw}" must be true or false` };
   if (f.kind === 'json') {
     let value: unknown;
     try {
@@ -119,6 +123,7 @@ export const fieldJson = (name: string, f: Field): FieldJson => ({
 export const fieldFromJson = (json: FieldJson): Field => {
   const hint = json.hint ? { hint: json.hint } : {};
   if (json.kind === 'select') return { kind: 'select', label: json.label, options: json.options ?? [], ...hint, ...(json.labels && { labels: json.labels }) };
+  if (json.kind === 'checkbox') return { kind: 'checkbox', label: json.label, ...hint };
   if (json.kind === 'json') return { kind: 'json', label: json.label, ...hint, ...(json.form !== undefined && { form: json.form }), ...(json.presets && { presets: json.presets }) };
   return {
     kind: json.kind,

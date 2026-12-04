@@ -153,7 +153,16 @@ const FunctionForm = ({ fn, meta, presets, initial }: { fn: Fn; meta: Meta; pres
                 const field = fieldOf(name) ?? { name, kind: 'text' as const, label: name };
                 const required = fn.inputs[name] === 'required';
                 const placeholder = fromRecord.includes(name) ? 'from the record' : (field.placeholder ?? (required ? 'required' : ''));
-                return (
+                return field.kind === 'checkbox' ? (
+                  <div className="field" key={name}>
+                    <label className="check" htmlFor={`in-${name}`}>
+                      <ValueInput id={`in-${name}`} field={field} meta={meta} value={values[name] ?? ''} placeholder={placeholder} onChange={(v) => set(name, v)} />{' '}
+                      {field.label}
+                      {required && !fromRecord.includes(name) && <span className="bad-text"> *</span>}
+                    </label>
+                    {field.hint && <div className="hint">{field.hint}</div>}
+                  </div>
+                ) : (
                   <div className="field" key={name}>
                     <label htmlFor={`in-${name}`}>
                       {field.label}
