@@ -5,9 +5,16 @@ import { field } from '../src/fields.ts';
 
 const fn: Contract = {
   id: 'activate',
-  fields: { ref: field.text({ label: 'Ref', pattern: /^DMD\d+$/ }), mobile: field.text({ label: 'Mobile', pattern: /^\d{8}$/ }), password: field.secret({ label: 'Password' }), status: field.text({ label: 'Status' }), spec: field.json({ label: 'Spec', validate: (v) => (Array.isArray(v) ? ['no lists'] : []) }) },
-  inputs: { ref: 'required', mobile: 'optional', password: 'optional', spec: 'optional' },
-  outputs: ['ref', 'status', 'password', 'spec'],
+  fields: {
+    ref: field.text({ label: 'Ref', pattern: /^DMD\d+$/ }),
+    mobile: field.text({ label: 'Mobile', pattern: /^\d{8}$/ }),
+    password: field.secret({ label: 'Password' }),
+    status: field.text({ label: 'Status' }),
+    notify: field.checkbox({ label: 'Notify' }),
+    spec: field.json({ label: 'Spec', validate: (v) => (Array.isArray(v) ? ['no lists'] : []) }),
+  },
+  inputs: { ref: 'required', mobile: 'optional', password: 'optional', notify: 'optional', spec: 'optional' },
+  outputs: ['ref', 'status', 'password', 'notify', 'spec'],
 };
 
 describe('prepareInput', () => {
@@ -21,6 +28,11 @@ describe('prepareInput', () => {
     assert.deepEqual(prepareInput(fn, { ref: 'DMD1', spec: '{"a":1}' }), { ref: 'DMD1', spec: { a: 1 } });
     assert.throws(() => prepareInput(fn, { ref: 'DMD1', spec: '[1]' }), /spec: no lists/);
   });
+  it('a checkbox input arrives as boolean, and rejects non-booleans', () => {
+    assert.deepEqual(prepareInput(fn, { ref: 'DMD1', notify: 'true' }), { ref: 'DMD1', notify: true });
+    assert.deepEqual(prepareInput(fn, { ref: 'DMD1', notify: 'false' }), { ref: 'DMD1', notify: false });
+    assert.throws(() => prepareInput(fn, { ref: 'DMD1', notify: 'yes' }), /notify "yes" must be true or false/);
+  });
   it('a missing required input without a registry entry uses its name', () => assert.throws(() => prepareInput({ ...fn, inputs: { ghost: 'required' } }, {}), /missing ghost \(ghost\)/));
 });
 
@@ -32,6 +44,11 @@ describe('checkOutput', () => {
   it('a JSON output may be an object; it is checked and written as JSON text', () => {
     assert.deepEqual(checkOutput(fn, { spec: { a: 1 } }), { spec: '{"a":1}' });
     assert.throws(() => checkOutput(fn, { spec: [1] }), /spec: no lists/);
+  });
+  it('a checkbox output must be a boolean and is written as text', () => {
+    assert.deepEqual(checkOutput(fn, { notify: true }), { notify: 'true' });
+    assert.deepEqual(checkOutput(fn, { notify: false }), { notify: 'false' });
+    assert.throws(() => checkOutput(fn, { notify: 'true' }), /notify must be a boolean, got string/);
   });
   it('a value breaking its rule', () => assert.throws(() => checkOutput(fn, { ref: 'X' }), /ref "X" doesn't match/));
   for (const bad of [undefined, null, 'x', ['a']]) it(`not an object: ${JSON.stringify(bad)}`, () => assert.throws(() => checkOutput(fn, bad), /must return an object/));

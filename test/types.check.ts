@@ -2,7 +2,13 @@ import { test } from '@playwright/test';
 import { createKit, defineFields, field } from '../src/index.ts';
 
 const { defineFunction } = createKit(
-  defineFields({ ref: field.text({ label: 'Ref' }), mobile: field.text({ label: 'Mobile' }), status: field.text({ label: 'Status' }), spec: field.json<{ company: string }>({ label: 'Spec' }) }),
+  defineFields({
+    ref: field.text({ label: 'Ref' }),
+    mobile: field.text({ label: 'Mobile' }),
+    status: field.text({ label: 'Status' }),
+    notify: field.checkbox({ label: 'Notify' }),
+    spec: field.json<{ company: string }>({ label: 'Spec' }),
+  }),
   { test, records: { user: 'ref' } },
 );
 
@@ -18,6 +24,20 @@ defineFunction({
     const text: string = input.spec;
     void text;
     return { spec: { company } };
+  },
+});
+
+defineFunction({
+  id: 'checkbox',
+  title: 'checkbox',
+  inputs: { notify: 'required' },
+  outputs: ['notify'],
+  run: async (_, input) => {
+    const notify: boolean = input.notify;
+    // @ts-expect-error a checkbox field is boolean, not string
+    const text: string = input.notify;
+    void text;
+    return { notify };
   },
 });
 

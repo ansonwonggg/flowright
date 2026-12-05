@@ -162,12 +162,14 @@ select:focus, input:focus, textarea:focus { outline: none; border-color: var(--a
 .radios label.on { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
 .radios input { position: absolute; opacity: 0; width: 1px; height: 1px; }
 .check { display: flex; gap: 8px; align-items: center; cursor: pointer; }
-input[type=checkbox] { accent-color: var(--accent); width: 16px; height: 16px; }
+.field > label.check { display: flex; }
+input[type=checkbox] { accent-color: var(--accent); width: 16px; height: 16px; flex: none; }
 .rows { display: flex; flex-direction: column; gap: 8px; }
 .rowedit { display: grid; grid-template-columns: 170px 1fr 130px 32px; gap: 8px; align-items: center; }
 .rowedit.acc { grid-template-columns: 110px 1fr 32px; }
 @media (max-width: 700px) { .rowedit, .rowedit.acc { grid-template-columns: 1fr; } }
 .block-fields { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 0 14px; margin-top: 12px; }
+.block-fields > .field:has(> .check) { grid-column: 1 / -1; }
 .choices { display: flex; flex-direction: column; gap: 6px; max-height: 420px; overflow: auto; }
 .choice { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; cursor: pointer; background: var(--raised); }
 .choice:hover { border-color: var(--accent); }

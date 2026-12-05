@@ -201,6 +201,18 @@ describe('ValueInput', () => {
     expect(screen.queryByRole('combobox')).not.toBeInTheDocument();
     expect(screen.getByLabelText('Username')).toHaveAttribute('type', 'text');
   });
+  it('checkbox: toggling switches between "true" and "false"', async () => {
+    const spy = vi.fn();
+    render(<Harness field={{ name: 'email', kind: 'checkbox', label: 'Give email' }} spy={spy} />);
+    const box = screen.getByRole('checkbox', { name: 'Give email' });
+    expect(box).not.toBeChecked();
+    await userEvent.click(box);
+    expect(box).toBeChecked();
+    expect(spy).toHaveBeenLastCalledWith('true');
+    await userEvent.click(box);
+    expect(box).not.toBeChecked();
+    expect(spy).toHaveBeenLastCalledWith('false');
+  });
 });
 
 describe('FunctionList', () => {

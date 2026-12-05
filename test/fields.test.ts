@@ -4,6 +4,7 @@ import { defineFields, field, fieldFromJson, fieldJson, readValue, valueProblem 
 
 const ref = field.text({ label: 'Ref', pattern: /^DMD\d+$/, placeholder: 'DMD…', hint: 'h' });
 const kind = field.select({ label: 'Kind', options: ['A', 'B'] });
+const flag = field.checkbox({ label: 'Flag', hint: 'toggle' });
 const secret = field.secret({ label: 'Password', pattern: /^.{4,}$/ });
 
 describe('defineFields', () => {
@@ -17,11 +18,18 @@ describe('valueProblem', () => {
   it('fine values', () => {
     assert.equal(valueProblem('ref', ref, 'DMD1'), undefined);
     assert.equal(valueProblem('kind', kind, 'B'), undefined);
+    assert.equal(valueProblem('flag', flag, 'true'), undefined);
+    assert.equal(valueProblem('flag', flag, 'false'), undefined);
     assert.equal(valueProblem('free', field.text({ label: 'Free' }), 'anything'), undefined);
   });
   it('a pattern miss names the field and the value', () => assert.equal(valueProblem('ref', ref, 'X1'), 'ref "X1" doesn\'t match /^DMD\\d+$/'));
   it('a secret miss hides the value', () => assert.match(valueProblem('password', secret, 'ab')!, /"••••"/));
   it('a select miss lists the options', () => assert.equal(valueProblem('kind', kind, 'C'), 'kind "C" must be one of A, B'));
+  it('a checkbox parses true/false and rejects other text', () => {
+    assert.deepEqual(readValue('flag', flag, 'true'), { value: true });
+    assert.deepEqual(readValue('flag', flag, 'false'), { value: false });
+    assert.equal(valueProblem('flag', flag, 'yes'), 'flag "yes" must be true or false');
+  });
   it('a name not in the registry', () => assert.equal(valueProblem('nope', undefined, 'x'), '"nope" is not in the field registry'));
 });
 
@@ -29,11 +37,15 @@ describe('fieldJson / fieldFromJson', () => {
   it('text keeps pattern source, placeholder and hint', () =>
     assert.deepEqual(fieldJson('ref', ref), { name: 'ref', kind: 'text', label: 'Ref', hint: 'h', pattern: '^DMD\\d+$', placeholder: 'DMD…' }));
   it('select keeps options', () => assert.deepEqual(fieldJson('kind', kind), { name: 'kind', kind: 'select', label: 'Kind', options: ['A', 'B'] }));
+  it('checkbox keeps label and hint, both ways', () => {
+    assert.deepEqual(fieldJson('flag', flag), { name: 'flag', kind: 'checkbox', label: 'Flag', hint: 'toggle' });
+    assert.deepEqual(fieldFromJson(fieldJson('flag', flag)), flag);
+  });
   it('a bare text field has only name, kind and label', () => assert.deepEqual(fieldJson('t', field.text({ label: 'T' })), { name: 't', kind: 'text', label: 'T' }));
-  for (const [name, f] of Object.entries({ ref, kind, secret }))
+  for (const [name, f] of Object.entries({ ref, kind, flag, secret }))
     it(`${name} round-trips with the same checks`, () => {
       const back = fieldFromJson(fieldJson(name, f));
-      for (const v of ['DMD1', 'A', 'abcd', 'x']) assert.equal(valueProblem(name, back, v), valueProblem(name, f, v));
+      for (const v of ['DMD1', 'A', 'true', 'false', 'abcd', 'x']) assert.equal(valueProblem(name, back, v), valueProblem(name, f, v));
     });
   it('a select without options in JSON gets none', () => assert.deepEqual(fieldFromJson({ name: 'k', kind: 'select', label: 'K' }), { kind: 'select', label: 'K', options: [] }));
 });

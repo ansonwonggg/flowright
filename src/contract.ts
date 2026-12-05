@@ -46,7 +46,8 @@ export const checkOutput = (fn: Contract, returned: unknown): Values => {
     if (value === undefined || value === '') continue;
     const f = fn.fields[name];
     if (!fn.outputs.includes(name)) problems.push(`returned "${name}", which isn't in its outputs`);
-    else if (typeof value !== 'string' && f?.kind !== 'json') problems.push(`${name} must be a string, got ${typeof value}`);
+    else if (f?.kind === 'checkbox' ? typeof value !== 'boolean' : typeof value !== 'string' && f?.kind !== 'json')
+      problems.push(`${name} must be ${f?.kind === 'checkbox' ? 'a boolean' : 'a string'}, got ${typeof value}`);
     else {
       const read = readValue(name, f, asText(value));
       if ('problem' in read) problems.push(read.problem);

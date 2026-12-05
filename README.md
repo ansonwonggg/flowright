@@ -56,7 +56,7 @@ export const fields = defineFields({
 export const { defineFunction, defineStep, records } = createKit(fields, { test, records: { 'er-user': 'reference_no', member: 'registration_no' } });
 ```
 
-Field kinds: `text` (with an optional `pattern`), `secret`, `select`, and `json` for a structured value
+Field kinds: `text` (with an optional `pattern`), `secret`, `select`, `checkbox` (boolean toggle), and `json` for a structured value
 such as a user spec. A JSON field travels as JSON text but `run` gets it parsed and typed (`input.user_spec.company`);
 its `validate` runs wherever a value is checked, and `form` is passed on for an app to draw it. In a flow
 file it can be written inline as an object.
